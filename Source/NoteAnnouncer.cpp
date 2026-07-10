@@ -43,8 +43,14 @@ void NoteAnnouncer::timerCallback()
         return;
     }
 
-    auto referenceHz = (double) apvts.getRawParameterValue ("referenceHz")->load();
-    auto hysteresisMs = (juce::int64) apvts.getRawParameterValue ("hysteresisMs")->load();
+    auto referenceHzRaw = (double) apvts.getRawParameterValue ("referenceHz")->load();
+    auto referenceHz = std::isfinite (referenceHzRaw) ? referenceHzRaw : 440.0;
+
+    // A malformed or hand-edited session/preset could restore a NaN parameter
+    // value (NormalisableRange's clamp doesn't catch NaN), and truncating a NaN
+    // float to an integer is undefined behaviour, so guard it explicitly.
+    auto hysteresisMsRaw = apvts.getRawParameterValue ("hysteresisMs")->load();
+    auto hysteresisMs = (juce::int64) (std::isfinite (hysteresisMsRaw) ? hysteresisMsRaw : 100.0f);
     auto centsThreshold = (double) apvts.getRawParameterValue ("centsThreshold")->load();
 
     auto now = (juce::int64) juce::Time::getMillisecondCounter();

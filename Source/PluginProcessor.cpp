@@ -98,7 +98,10 @@ void ChoonerAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce
     auto rms = (float) std::sqrt (rmsSum / (double) juce::jmax (1, numSamples));
     toneEngine.setInputLevel (rms);
 
-    auto waveTypeIndex = (int) apvts.getRawParameterValue ("waveType")->load();
+    // Guard against a NaN/out-of-range restored parameter value: truncating a
+    // non-finite float to int is undefined behaviour.
+    auto waveTypeRaw = apvts.getRawParameterValue ("waveType")->load();
+    auto waveTypeIndex = std::isfinite (waveTypeRaw) ? (int) juce::jlimit (0.0f, 3.0f, waveTypeRaw) : 0;
     toneEngine.setWaveType (static_cast<ToneEngine::WaveType> (waveTypeIndex));
 
     // Input is left untouched aside from the tone added on top, so the dry
