@@ -1,4 +1,5 @@
 #include "PluginEditor.h"
+#include "PlatformAnnouncer.h"
 
 namespace chooner
 {
@@ -51,7 +52,13 @@ ChoonerAudioProcessorEditor::ChoonerAudioProcessorEditor (ChoonerAudioProcessor&
     waveTypeCaption.attachToComponent (&waveTypeCombo, false);
     addAndMakeVisible (waveTypeCaption);
 
-    setSize (560, 600);
+    announceNotesToggle.setButtonText ("Announce Notes");
+    announceNotesToggle.setTitle ("Announce notes");
+    announceNotesToggle.setAccessible (true);
+    addAndMakeVisible (announceNotesToggle);
+    announceNotesAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (apvts, "announceNotes", announceNotesToggle);
+
+    setSize (560, 620);
     startTimerHz (15);
 }
 
@@ -91,6 +98,9 @@ void ChoonerAudioProcessorEditor::resized()
 
     area.removeFromTop (24); // space for the wave type caption label
     waveTypeCombo.setBounds (area.removeFromTop (24).withSizeKeepingCentre (160, 24));
+
+    area.removeFromTop (8);
+    announceNotesToggle.setBounds (area.removeFromTop (24).withSizeKeepingCentre (200, 24));
 
     area.removeFromTop (24); // space for slider caption labels
 
@@ -132,18 +142,25 @@ void ChoonerAudioProcessorEditor::timerCallback()
 
     noteLabel.setText (text, juce::dontSendNotification);
 
-    // NoteAnnouncer's postAnnouncement() targets the host's main window, which
-    // isn't always where a hosted plugin's own UI lives, so also fire a
-    // value-changed notification directly on this label's own accessibility
-    // element as a more reliable second channel while the editor is open.
     auto noteName = announcer.getDisplayNoteName();
+    auto announceEnabled = announceNotesToggle.getToggleState();
 
-    if (noteName != lastAnnouncedNote)
+    if (announceEnabled && noteName != lastAnnouncedNote)
     {
         lastAnnouncedNote = noteName;
 
+        announceToScreenReader (*this, noteName);
+
+        // Also fire a value-changed notification directly on this label's own
+        // accessibility element, as a supplementary channel while the editor
+        // is open (some hosts/AT combinations pick this up even if the
+        // announcement API above doesn't reach VoiceOver for some reason).
         if (auto* handler = noteLabel.getAccessibilityHandler())
             handler->notifyAccessibilityEvent (juce::AccessibilityEvent::valueChanged);
+    }
+    else if (! announceEnabled)
+    {
+        lastAnnouncedNote = noteName;
     }
 }
 

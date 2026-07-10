@@ -34,6 +34,8 @@ private:
     juce::ComboBox waveTypeCombo;
     juce::Label waveTypeCaption;
 
+    juce::ToggleButton announceNotesToggle;
+
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> hysteresisAttachment;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> centsAttachment;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> referenceAttachment;
@@ -42,6 +44,7 @@ private:
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> octaveOneVolumeAttachment;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> octaveTwoVolumeAttachment;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> waveTypeAttachment;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> announceNotesAttachment;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ChoonerAudioProcessorEditor)
 };

@@ -1,6 +1,5 @@
 #include "NoteAnnouncer.h"
 #include "NoteUtils.h"
-#include <juce_gui_basics/juce_gui_basics.h>
 
 namespace chooner
 {
@@ -72,8 +71,10 @@ void NoteAnnouncer::timerCallback()
         toneEngine.setTargetFrequencyHz (candidate.targetFrequencyHz);
         toneEngine.setNoteValid (true);
 
-        juce::AccessibilityHandler::postAnnouncement (displayNoteName,
-                                                        juce::AccessibilityHandler::AnnouncementPriority::high);
+        // The actual screen-reader announcement is fired from PluginEditor
+        // instead of here: it needs a live Component to anchor the platform
+        // announcement to the plugin's own window (see PlatformAnnouncer.h),
+        // and NoteAnnouncer has no UI to anchor to when no editor is open.
     }
 
     if (! hasLockedNote)

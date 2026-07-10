@@ -59,6 +59,11 @@ juce::AudioProcessorValueTreeState::ParameterLayout ChoonerAudioProcessor::creat
         juce::StringArray { "Square", "Sawtooth", "Sine", "Triangle" },
         1)); // Sawtooth
 
+    params.push_back (std::make_unique<juce::AudioParameterBool> (
+        juce::ParameterID { "announceNotes", 1 },
+        "Announce Notes",
+        true));
+
     params.push_back (std::make_unique<juce::AudioParameterFloat> (
         juce::ParameterID { "toneVolumeDb", 1 },
         "Tone Volume",

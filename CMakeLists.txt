@@ -42,6 +42,12 @@ target_sources(Chooner PRIVATE
     Source/NoteAnnouncer.cpp
 )
 
+if (APPLE)
+    target_sources(Chooner PRIVATE Source/PlatformAnnouncer_mac.mm)
+else()
+    target_sources(Chooner PRIVATE Source/PlatformAnnouncer_other.cpp)
+endif()
+
 target_compile_definitions(Chooner PUBLIC
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
