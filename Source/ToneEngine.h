@@ -33,6 +33,15 @@ public:
     /** Audio-thread: selects the oscillator waveform used for all three layers. */
     void setWaveType (WaveType type) noexcept { waveType.store (type); }
 
+    /** Audio-thread: linear-gain levels, set from the corresponding dB parameters.
+        outputGain scales the whole generated tone; the other three set each
+        layer's own level before that master scaling is applied.
+    */
+    void setOutputGain (float linearGain) noexcept { outputGain.store (linearGain); }
+    void setBaseLevel (float linearGain) noexcept { baseLevel.store (linearGain); }
+    void setOctaveOneLevel (float linearGain) noexcept { octaveOneLevel.store (linearGain); }
+    void setOctaveTwoLevel (float linearGain) noexcept { octaveTwoLevel.store (linearGain); }
+
     /** Message-thread: independent 0..1 blend amounts for the two upper-octave
         layers (0 = silent, 1 = fully blended in). NoteAnnouncer computes these
         over two different cents windows: a wide one for oneOctaveUpAmount and
@@ -65,9 +74,6 @@ private:
     double secondOctavePhase = 0.0;
     float currentInputRms = 0.0f;
 
-    static constexpr float baseToneLevel = 0.2511886432f;   // -12 dBFS, constant and independent of input volume
-    static constexpr float octaveOneLevel = 0.3981071706f;  // -8 dBFS: louder than the fundamental
-    static constexpr float octaveTwoLevel = 0.5011872336f;  // -6 dBFS: the loudest layer, the "right on it" cue
     static constexpr float inputPresenceThreshold = 0.001f; // -60 dBFS: below this, treat the input as silent
 
     std::atomic<double> targetFrequencyHz { 220.0 };
@@ -76,10 +82,19 @@ private:
     std::atomic<bool> noteIsValid { false };
     std::atomic<WaveType> waveType { WaveType::sawtooth };
 
+    std::atomic<float> outputGain { 1.0f };
+    std::atomic<float> baseLevel { 0.2511886432f };  // -12 dBFS default
+    std::atomic<float> octaveOneLevel { 0.3981071706f }; // -8 dBFS default
+    std::atomic<float> octaveTwoLevel { 0.5011872336f }; // -6 dBFS default
+
     juce::SmoothedValue<double, juce::ValueSmoothingTypes::Linear> smoothedFrequency;
     juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> smoothedPresence;
     juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> smoothedOctaveGain;
     juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> smoothedSecondOctaveGain;
+    juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> smoothedOutputGain;
+    juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> smoothedBaseLevel;
+    juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> smoothedOctaveOneLevel;
+    juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> smoothedOctaveTwoLevel;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ToneEngine)
 };

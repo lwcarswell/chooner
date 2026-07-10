@@ -24,6 +24,18 @@ ChoonerAudioProcessorEditor::ChoonerAudioProcessorEditor (ChoonerAudioProcessor&
     configureSlider (referenceSlider, referenceCaption, "Reference pitch", "Reference Pitch (Hz)");
     referenceAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (apvts, "referenceHz", referenceSlider);
 
+    configureSlider (toneVolumeSlider, toneVolumeCaption, "Tone volume", "Tone Volume (dB)");
+    toneVolumeAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (apvts, "toneVolumeDb", toneVolumeSlider);
+
+    configureSlider (baseVolumeSlider, baseVolumeCaption, "Base volume", "Base Volume (dB)");
+    baseVolumeAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (apvts, "baseVolumeDb", baseVolumeSlider);
+
+    configureSlider (octaveOneVolumeSlider, octaveOneVolumeCaption, "Octave 1 volume", "Octave 1 Volume (dB)");
+    octaveOneVolumeAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (apvts, "octaveOneVolumeDb", octaveOneVolumeSlider);
+
+    configureSlider (octaveTwoVolumeSlider, octaveTwoVolumeCaption, "Octave 2 volume", "Octave 2 Volume (dB)");
+    octaveTwoVolumeAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (apvts, "octaveTwoVolumeDb", octaveTwoVolumeSlider);
+
     waveTypeCombo.addItem ("Square", 1);
     waveTypeCombo.addItem ("Sawtooth", 2);
     waveTypeCombo.addItem ("Sine", 3);
@@ -39,7 +51,7 @@ ChoonerAudioProcessorEditor::ChoonerAudioProcessorEditor (ChoonerAudioProcessor&
     waveTypeCaption.attachToComponent (&waveTypeCombo, false);
     addAndMakeVisible (waveTypeCaption);
 
-    setSize (420, 460);
+    setSize (560, 600);
     startTimerHz (15);
 }
 
@@ -82,12 +94,22 @@ void ChoonerAudioProcessorEditor::resized()
 
     area.removeFromTop (24); // space for slider caption labels
 
-    auto sliderArea = area.removeFromTop (140);
-    auto sliderWidth = sliderArea.getWidth() / 3;
+    auto behaviourSliderArea = area.removeFromTop (140);
+    auto behaviourSliderWidth = behaviourSliderArea.getWidth() / 3;
 
-    hysteresisSlider.setBounds (sliderArea.removeFromLeft (sliderWidth).reduced (8));
-    centsSlider.setBounds (sliderArea.removeFromLeft (sliderWidth).reduced (8));
-    referenceSlider.setBounds (sliderArea.reduced (8));
+    hysteresisSlider.setBounds (behaviourSliderArea.removeFromLeft (behaviourSliderWidth).reduced (8));
+    centsSlider.setBounds (behaviourSliderArea.removeFromLeft (behaviourSliderWidth).reduced (8));
+    referenceSlider.setBounds (behaviourSliderArea.reduced (8));
+
+    area.removeFromTop (24); // space for volume slider caption labels
+
+    auto volumeSliderArea = area.removeFromTop (140);
+    auto volumeSliderWidth = volumeSliderArea.getWidth() / 4;
+
+    toneVolumeSlider.setBounds (volumeSliderArea.removeFromLeft (volumeSliderWidth).reduced (8));
+    baseVolumeSlider.setBounds (volumeSliderArea.removeFromLeft (volumeSliderWidth).reduced (8));
+    octaveOneVolumeSlider.setBounds (volumeSliderArea.removeFromLeft (volumeSliderWidth).reduced (8));
+    octaveTwoVolumeSlider.setBounds (volumeSliderArea.reduced (8));
 }
 
 void ChoonerAudioProcessorEditor::timerCallback()

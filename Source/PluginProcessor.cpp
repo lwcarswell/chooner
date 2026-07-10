@@ -4,6 +4,17 @@
 namespace chooner
 {
 
+namespace
+{
+    // Falls back to a sane default if a restored parameter value is NaN, since
+    // NormalisableRange's clamp doesn't catch NaN and it would otherwise
+    // propagate into the audio buffer.
+    float sanitizedDb (float raw, float fallbackDb) noexcept
+    {
+        return std::isfinite (raw) ? raw : fallbackDb;
+    }
+}
+
 ChoonerAudioProcessor::ChoonerAudioProcessor()
     : AudioProcessor (BusesProperties()
                           .withInput ("Input", juce::AudioChannelSet::stereo(), true)
@@ -47,6 +58,34 @@ juce::AudioProcessorValueTreeState::ParameterLayout ChoonerAudioProcessor::creat
         "Wave Type",
         juce::StringArray { "Square", "Sawtooth", "Sine", "Triangle" },
         1)); // Sawtooth
+
+    params.push_back (std::make_unique<juce::AudioParameterFloat> (
+        juce::ParameterID { "toneVolumeDb", 1 },
+        "Tone Volume",
+        juce::NormalisableRange<float> (-60.0f, 6.0f, 0.1f),
+        0.0f,
+        juce::AudioParameterFloatAttributes().withLabel ("dB")));
+
+    params.push_back (std::make_unique<juce::AudioParameterFloat> (
+        juce::ParameterID { "baseVolumeDb", 1 },
+        "Base Volume",
+        juce::NormalisableRange<float> (-60.0f, 0.0f, 0.1f),
+        -12.0f,
+        juce::AudioParameterFloatAttributes().withLabel ("dB")));
+
+    params.push_back (std::make_unique<juce::AudioParameterFloat> (
+        juce::ParameterID { "octaveOneVolumeDb", 1 },
+        "Octave 1 Volume",
+        juce::NormalisableRange<float> (-60.0f, 0.0f, 0.1f),
+        -8.0f,
+        juce::AudioParameterFloatAttributes().withLabel ("dB")));
+
+    params.push_back (std::make_unique<juce::AudioParameterFloat> (
+        juce::ParameterID { "octaveTwoVolumeDb", 1 },
+        "Octave 2 Volume",
+        juce::NormalisableRange<float> (-60.0f, 0.0f, 0.1f),
+        -6.0f,
+        juce::AudioParameterFloatAttributes().withLabel ("dB")));
 
     return { params.begin(), params.end() };
 }
@@ -103,6 +142,16 @@ void ChoonerAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce
     auto waveTypeRaw = apvts.getRawParameterValue ("waveType")->load();
     auto waveTypeIndex = std::isfinite (waveTypeRaw) ? (int) juce::jlimit (0.0f, 3.0f, waveTypeRaw) : 0;
     toneEngine.setWaveType (static_cast<ToneEngine::WaveType> (waveTypeIndex));
+
+    auto toneVolumeDb = sanitizedDb (apvts.getRawParameterValue ("toneVolumeDb")->load(), 0.0f);
+    auto baseVolumeDb = sanitizedDb (apvts.getRawParameterValue ("baseVolumeDb")->load(), -12.0f);
+    auto octaveOneVolumeDb = sanitizedDb (apvts.getRawParameterValue ("octaveOneVolumeDb")->load(), -8.0f);
+    auto octaveTwoVolumeDb = sanitizedDb (apvts.getRawParameterValue ("octaveTwoVolumeDb")->load(), -6.0f);
+
+    toneEngine.setOutputGain (juce::Decibels::decibelsToGain (toneVolumeDb));
+    toneEngine.setBaseLevel (juce::Decibels::decibelsToGain (baseVolumeDb));
+    toneEngine.setOctaveOneLevel (juce::Decibels::decibelsToGain (octaveOneVolumeDb));
+    toneEngine.setOctaveTwoLevel (juce::Decibels::decibelsToGain (octaveTwoVolumeDb));
 
     // Input is left untouched aside from the tone added on top, so the dry
     // signal passes through with no added latency.

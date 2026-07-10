@@ -28,12 +28,19 @@ private:
     juce::Slider hysteresisSlider, centsSlider, referenceSlider;
     juce::Label hysteresisCaption, centsCaption, referenceCaption;
 
+    juce::Slider toneVolumeSlider, baseVolumeSlider, octaveOneVolumeSlider, octaveTwoVolumeSlider;
+    juce::Label toneVolumeCaption, baseVolumeCaption, octaveOneVolumeCaption, octaveTwoVolumeCaption;
+
     juce::ComboBox waveTypeCombo;
     juce::Label waveTypeCaption;
 
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> hysteresisAttachment;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> centsAttachment;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> referenceAttachment;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> toneVolumeAttachment;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> baseVolumeAttachment;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> octaveOneVolumeAttachment;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> octaveTwoVolumeAttachment;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> waveTypeAttachment;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ChoonerAudioProcessorEditor)

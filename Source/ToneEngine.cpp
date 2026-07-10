@@ -11,11 +11,19 @@ void ToneEngine::prepare (double newSampleRate, int /*maxBlockSize*/)
     smoothedPresence.reset (sampleRate, 0.03);
     smoothedOctaveGain.reset (sampleRate, 0.08);
     smoothedSecondOctaveGain.reset (sampleRate, 0.08);
+    smoothedOutputGain.reset (sampleRate, 0.03);
+    smoothedBaseLevel.reset (sampleRate, 0.03);
+    smoothedOctaveOneLevel.reset (sampleRate, 0.03);
+    smoothedOctaveTwoLevel.reset (sampleRate, 0.03);
 
     smoothedFrequency.setCurrentAndTargetValue (targetFrequencyHz.load());
     smoothedPresence.setCurrentAndTargetValue (0.0f);
     smoothedOctaveGain.setCurrentAndTargetValue (0.0f);
     smoothedSecondOctaveGain.setCurrentAndTargetValue (0.0f);
+    smoothedOutputGain.setCurrentAndTargetValue (outputGain.load());
+    smoothedBaseLevel.setCurrentAndTargetValue (baseLevel.load());
+    smoothedOctaveOneLevel.setCurrentAndTargetValue (octaveOneLevel.load());
+    smoothedOctaveTwoLevel.setCurrentAndTargetValue (octaveTwoLevel.load());
 
     fundamentalPhase = 0.0;
     octavePhase = 0.0;
@@ -75,6 +83,11 @@ void ToneEngine::renderAdd (juce::AudioBuffer<float>& buffer)
     smoothedOctaveGain.setTargetValue (oneOctaveUpAmount.load (std::memory_order_relaxed));
     smoothedSecondOctaveGain.setTargetValue (twoOctavesUpAmount.load (std::memory_order_relaxed));
 
+    smoothedOutputGain.setTargetValue (outputGain.load (std::memory_order_relaxed));
+    smoothedBaseLevel.setTargetValue (baseLevel.load (std::memory_order_relaxed));
+    smoothedOctaveOneLevel.setTargetValue (octaveOneLevel.load (std::memory_order_relaxed));
+    smoothedOctaveTwoLevel.setTargetValue (octaveTwoLevel.load (std::memory_order_relaxed));
+
     const auto numSamples = buffer.getNumSamples();
     const auto numChannels = buffer.getNumChannels();
     const auto currentWaveType = waveType.load (std::memory_order_relaxed);
@@ -86,13 +99,18 @@ void ToneEngine::renderAdd (juce::AudioBuffer<float>& buffer)
         auto octaveGain = smoothedOctaveGain.getNextValue();
         auto secondOctaveGain = smoothedSecondOctaveGain.getNextValue();
 
+        auto masterGain = smoothedOutputGain.getNextValue();
+        auto baseGain = smoothedBaseLevel.getNextValue();
+        auto octaveOneGain = smoothedOctaveOneLevel.getNextValue();
+        auto octaveTwoGain = smoothedOctaveTwoLevel.getNextValue();
+
         auto fundamental = generateWave (currentWaveType, fundamentalPhase);
         auto octave = generateWave (currentWaveType, octavePhase);
         auto secondOctave = generateWave (currentWaveType, secondOctavePhase);
 
-        auto sampleValue = presence * (fundamental * baseToneLevel
-                                        + octave * octaveGain * octaveOneLevel
-                                        + secondOctave * secondOctaveGain * octaveTwoLevel);
+        auto sampleValue = masterGain * presence * (fundamental * baseGain
+                                                      + octave * octaveGain * octaveOneGain
+                                                      + secondOctave * secondOctaveGain * octaveTwoGain);
 
         // The three layers can all reach full blend at once (dead in tune), so
         // clamp defensively rather than relying on the host to handle overs.
