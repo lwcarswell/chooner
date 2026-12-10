@@ -46,6 +46,8 @@ auval -v aufx Chn1 Chnr
 | Octave 1 Volume | -60 to 0 dB | -8 dB | Level of the one-octave-up layer. |
 | Octave 2 Volume | -60 to 0 dB | -6 dB | Level of the two-octaves-up layer. |
 
-## License note
+## License
 
-This project depends on JUCE. JUCE's free "Personal" tier requires the splash screen to remain visible unless you hold a paid Indie/Pro JUCE license — this repo is currently configured for the free tier (splash screen enabled). If you have a paid JUCE license and want to suppress it, add `JUCE_DISPLAY_SPLASH_SCREEN=0` back to the `target_compile_definitions` in `CMakeLists.txt`.
+Chooner's own source code (everything in this repository) is released under the [MIT License](LICENSE).
+
+Chooner is built on [JUCE](https://juce.com), which is **not** covered by the MIT License. JUCE is fetched at build time and is licensed separately, under the AGPLv3 or one of the JUCE commercial licences. If you build and distribute Chooner, or reuse this code in your own JUCE plugin, you must also comply with JUCE's licence terms: see [juce.com/legal](https://juce.com/legal).
